@@ -18,8 +18,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Buttons in the admin dashboard's "Pending Reddit posts" section (POST only). Every action redirects
- * back to the dashboard, so refreshing the page never runs an action twice.
+ * Buttons in the admin "Pending Reddit posts" page (POST only). Every action redirects
+ * back to that page, so refreshing the page never runs an action twice.
  *   action=fetch                 import new r/SJSU posts as pending items
  *   action=approve&itemId=...    make a pending import public
  *   action=reject&itemId=...     keep it hidden for good (it is never imported again)
@@ -27,7 +27,7 @@ import java.util.logging.Logger;
 @WebServlet("/admin/reddit/action")
 public class RedditAdminServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(RedditAdminServlet.class.getName());
-    private static final String DASHBOARD = "/admin/users";
+    private static final String DASHBOARD = "/admin/reddit";
 
     private final RedditScrapeService service =
             new RedditScrapeService(new RedditItemDao(), new ItemDao(), new UserDao());
@@ -50,10 +50,10 @@ public class RedditAdminServlet extends HttpServlet {
             if ("fetch".equals(action)) {
                 RedditScrapeService.ScrapeResult result = service.scrape();
                 if (result.errorKey() != null) {
-                    response.sendRedirect(dashboard + "?redditError=" + result.errorKey() + "#reddit");
+                    response.sendRedirect(dashboard + "?redditError=" + result.errorKey());
                 } else {
                     response.sendRedirect(dashboard + "?added=" + result.added() + "&dupes=" + result.duplicates()
-                            + "&failed=" + result.failed() + "#reddit");
+                            + "&failed=" + result.failed());
                 }
                 return;
             }
@@ -65,14 +65,14 @@ public class RedditAdminServlet extends HttpServlet {
                     return;
                 }
                 service.decide(itemId, "approve".equals(action));
-                response.sendRedirect(dashboard + "#reddit");
+                response.sendRedirect(dashboard );
                 return;
             }
 
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
         } catch (DataAccessException e) {
             LOG.log(Level.WARNING, "Reddit admin action failed: " + action, e);
-            response.sendRedirect(dashboard + "?redditError=database#reddit");
+            response.sendRedirect(dashboard + "?redditError=database");
         }
     }
 

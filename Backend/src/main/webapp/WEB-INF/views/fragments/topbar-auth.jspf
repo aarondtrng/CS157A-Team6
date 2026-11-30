@@ -23,7 +23,7 @@
       <a class="nav-pill" href="${pageContext.request.contextPath}/requests" ${navPath == '/requests' ? 'aria-current="page"' : ''}>My requests</a>
     </c:if>
     <c:if test="${sessionScope.userRole == 'ADMINISTRATOR'}">
-      <a class="nav-pill" href="${pageContext.request.contextPath}/admin/reports" ${fn:startsWith(navPath, '/admin/reports') ? 'aria-current="page"' : ''}>Reports</a>
+      <a class="nav-pill" href="${pageContext.request.contextPath}/admin" ${navPath == '/admin' or fn:startsWith(navPath, '/admin/') ? 'aria-current="page"' : ''}>Admin</a>
     </c:if>
   </div>
   <div class="topbar-actions">

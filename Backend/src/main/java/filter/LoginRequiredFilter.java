@@ -9,7 +9,9 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import util.AuthUtil;
+import dao.UserDao;
 
+import java.sql.SQLException;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -26,17 +28,41 @@ import java.nio.charset.StandardCharsets;
         "/messages", "/messages/send", "/messages/start", "/messages/image/*",
         "/report/new", "/admin/reports", "/admin/reports/action"})
 public class LoginRequiredFilter implements Filter {
+    private final UserDao userDao = new UserDao();
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
-
+        
         if (AuthUtil.isLoggedIn(httpRequest)) {
-            chain.doFilter(request, response);
-            return;
-        }
+            Integer userId = AuthUtil.currentUserId(httpRequest);
+
+        try {
+            if (userId != null && userDao.findProfileById(userId).isPresent()) {
+                chain.doFilter(request, response);
+                return;
+            }
+    } catch (SQLException e) {
+        httpResponse.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+        return;
+    }
+
+    AuthUtil.logOut(httpRequest, httpResponse);
+
+    String next = URLEncoder.encode(
+            AuthUtil.currentPathWithQuery(httpRequest),
+            StandardCharsets.UTF_8);
+
+    httpResponse.sendRedirect(
+            httpRequest.getContextPath()
+                    + AuthUtil.LOGIN_PATH
+                    + "?next="
+                    + next);
+    return;
+}
+
 
         String next = URLEncoder.encode(AuthUtil.currentPathWithQuery(httpRequest), StandardCharsets.UTF_8);
         httpResponse.sendRedirect(httpRequest.getContextPath() + AuthUtil.LOGIN_PATH + "?next=" + next);

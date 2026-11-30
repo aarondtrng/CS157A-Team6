@@ -44,6 +44,10 @@
                name="userId"
                value="${item.posterUserId}">
 
+        <c:if test="${returnTo == 'reports'}">
+            <input type="hidden" name="returnTo" value="reports">
+            <input type="hidden" name="status" value="<c:out value='${reportStatus}'/>">
+        </c:if>
         <c:if test="${returnTo == 'reddit'}">
             <input type="hidden" name="returnTo" value="reddit">
             <p>

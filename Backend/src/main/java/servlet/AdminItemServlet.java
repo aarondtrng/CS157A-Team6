@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import model.Category;
 import model.ItemDetail;
 import service.AdminService;
+import service.ReportService;
 import util.AuthUtil;
 import util.CsrfUtil;
 import model.User;
@@ -48,8 +49,14 @@ public class AdminItemServlet extends HttpServlet {
             request.setAttribute("item", item.get());
             request.setAttribute("categories", categories);
             request.setAttribute("csrfToken", CsrfUtil.token(request));
-            request.setAttribute("returnTo",
-                    "reddit".equals(request.getParameter("from")) ? "reddit" : "");
+            String from = request.getParameter("from");
+            if ("reports".equals(from)) {
+                request.setAttribute("returnTo", "reports");
+                request.setAttribute("reportStatus",
+                        ReportService.filter(request.getParameter("status")));
+            } else {
+                request.setAttribute("returnTo", "reddit".equals(from) ? "reddit" : "");
+            }
 
             request.getRequestDispatcher(
                     "/WEB-INF/views/admin-item-edit.jsp").forward(request, response);
@@ -91,9 +98,14 @@ public class AdminItemServlet extends HttpServlet {
                     type,
                     categoryId);
 
-            // Edits made from the Reddit review queue go back to the queue; others to the poster's page.
-            if ("reddit".equals(request.getParameter("returnTo"))) {
-                response.sendRedirect(request.getContextPath() + "/admin/users#reddit");
+        String returnTo = request.getParameter("returnTo");
+        if ("reports".equals(returnTo)) {
+            // Opened from the report queue: go back to it, keeping the admin's filter.
+            response.sendRedirect(request.getContextPath() + "/admin/reports?status="
+                    + ReportService.filter(request.getParameter("status")));
+        // Edits made from the Reddit review queue go back to the queue; others to the poster's page.
+        } else if ("reddit".equals(returnTo)) {
+            response.sendRedirect(request.getContextPath() + "/admin/reddit");
             } else {
                 response.sendRedirect(
                         request.getContextPath()
