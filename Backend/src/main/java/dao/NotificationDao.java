@@ -29,6 +29,11 @@ public class NotificationDao {
             "UPDATE Notification SET is_read = 1 " +
             "WHERE notification_id = ? AND user_id = ?";
 
+    private static final String COUNT_UNREAD_SQL =
+        "SELECT COUNT(*) AS unread_count " +
+        "FROM Notification " +
+        "WHERE user_id = ? AND is_read = 0";
+
     public boolean create(int userId, Integer requestId,
                           String message, String notificationType) {
         try (Connection connection = DatabaseConfig.getConnection();
@@ -82,6 +87,25 @@ public class NotificationDao {
         } catch (SQLException | IllegalStateException e) {
             throw new DataAccessException(
                     "NotificationDao.findByUser failed", e);
+        }
+    }
+
+    public int countUnread(int userId) {
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(COUNT_UNREAD_SQL)) {
+
+            statement.setInt(1, userId);
+
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next()
+                        ? rows.getInt("unread_count")
+                        : 0;
+            }
+
+        } catch (SQLException | IllegalStateException e) {
+            throw new DataAccessException(
+                "NotificationDao.countUnread failed", e);
         }
     }
 

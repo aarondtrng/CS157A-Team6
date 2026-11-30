@@ -20,7 +20,17 @@
     <a class="nav-pill" href="${pageContext.request.contextPath}/map" ${navPath == '/map' ? 'aria-current="page"' : ''}>Campus map</a>
     <c:if test="${sessionScope.userRole == 'STUDENT'}">
       <a class="nav-pill" href="${pageContext.request.contextPath}/messages" ${navPath == '/messages' ? 'aria-current="page"' : ''}>Messages</a>
-      <a class="nav-pill" href="${pageContext.request.contextPath}/notifications" ${navPath == '/notifications' ? 'aria-current="page"' : ''}>Notifications</a>
+      <a class="nav-pill"
+         href="${pageContext.request.contextPath}/notifications"
+         ${navPath == '/notifications' ? 'aria-current="page"' : ''}>
+        Notifications
+        <c:if test="${unreadNotificationCount > 0}">
+          <span class="notification-dot"
+                aria-label="${unreadNotificationCount} unread notifications">
+            ${unreadNotificationCount}
+          </span>
+        </c:if>
+      </a>
       <a class="nav-pill" href="${pageContext.request.contextPath}/requests" ${navPath == '/requests' ? 'aria-current="page"' : ''}>My requests</a>
     </c:if>
     <c:if test="${sessionScope.userRole == 'ADMINISTRATOR'}">
