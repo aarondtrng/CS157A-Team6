@@ -166,7 +166,7 @@ public class UserDao {
         "UPDATE User SET name = ?, email = ?, password_hash = ?, " +
         "phone_number = NULL, profile_description = NULL, " +
         "profile_image = NULL, role = ? " +
-        "WHERE user_id = ? AND role <> 'DELETED'";
+        "WHERE user_id = ? AND role = 'STUDENT'"; // make sure only student can be deactivated
 
     private static final String FIND_PROFILES_BY_NAME_SQL =
         "SELECT user_id, name, email, phone_number, profile_description, profile_image, role " +

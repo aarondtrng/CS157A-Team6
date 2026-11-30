@@ -31,6 +31,9 @@
     <c:if test="${param.deleted == '1'}">
         <p role="status">Profile deactivated successfully.</p>
     </c:if>
+    <c:if test="${param.protected == '1'}">
+        <p class="form-error" role="alert">This account can&rsquo;t be deactivated. Only student accounts can be deleted.</p>
+    </c:if>
     <p>Administrators can search registered users by name or ID.</p>
 
     <form method="get"
@@ -94,7 +97,11 @@
         </c:choose>
     </c:if>
     <c:if test="${not empty selectedUserId and not empty profiles
-            and profiles[0].role != 'DELETED'}">
+            and (profiles[0].role == 'ADMINISTRATOR' or profiles[0].role == 'SYSTEM')}">
+        <p class="hint">Administrator and system accounts (such as the Reddit import account) can&rsquo;t be deleted.</p>
+    </c:if>
+    <c:if test="${not empty selectedUserId and not empty profiles
+            and profiles[0].role == 'STUDENT'}">
     <form method="post"
           action="${pageContext.request.contextPath}/admin/users">
 
