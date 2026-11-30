@@ -60,13 +60,29 @@
                 </strong>
 
                 <c:choose>
-                  <c:when test="${notification.read}">
+                <c:when test="${notification.read}">
                     <span class="status">Read</span>
-                  </c:when>
-                  <c:otherwise>
+                </c:when>
+
+                <c:otherwise>
                     <span class="status status-pending">New</span>
-                  </c:otherwise>
-                </c:choose>
+
+                    <form method="post"
+                        action="${pageContext.request.contextPath}/notifications">
+                    <input type="hidden"
+                            name="csrfToken"
+                            value="<c:out value='${csrfToken}'/>" />
+
+                    <input type="hidden"
+                            name="notificationId"
+                            value="${notification.notificationId}" />
+
+                    <button type="submit" class="btn btn-small">
+                      Mark as read
+                    </button>
+                   </form>
+               </c:otherwise>
+              </c:choose>
               </div>
 
               <p class="request-evidence">

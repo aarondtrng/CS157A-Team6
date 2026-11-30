@@ -13,6 +13,7 @@ import util.AuthUtil;
 
 import java.io.IOException;
 import java.util.List;
+import util.CsrfUtil;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -56,8 +57,53 @@ public class NotificationServlet extends HttpServlet {
                     HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             return;
         }
-
+        request.setAttribute("csrfToken", CsrfUtil.token(request));
+        
         request.getRequestDispatcher(VIEW)
                 .forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                      HttpServletResponse response)
+            throws IOException {
+
+        Integer userId = AuthUtil.currentUserId(request);
+
+        if (userId == null
+                || !User.ROLE_STUDENT.equals(
+                        AuthUtil.currentRole(request))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
+        if (!CsrfUtil.isValid(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
+        try {
+            int notificationId = Integer.parseInt(
+                    request.getParameter("notificationId"));
+
+            if (notificationId <= 0) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+
+            notificationDao.markRead(notificationId, userId);
+
+            response.sendRedirect(
+                    request.getContextPath() + "/notifications");
+
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+        } catch (DataAccessException e) {
+            LOG.log(Level.SEVERE,
+                    "Notification could not be marked as read", e);
+            response.sendError(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
     }
 }
