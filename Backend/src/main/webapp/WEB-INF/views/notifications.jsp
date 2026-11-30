@@ -103,9 +103,7 @@
               </c:choose>
               </div>
 
-              <p class="request-evidence">
-                <c:out value="${notification.message}" />
-              </p>
+              <p class="request-evidence"><c:out value="${notification.message}" /></p>
 
               <p class="request-meta">
                 <c:out value="${notification.createdAtText}" />
