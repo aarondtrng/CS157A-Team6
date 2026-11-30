@@ -3,6 +3,7 @@ package servlet;
 import dao.DataAccessException;
 import dao.ItemDao;
 import dao.RequestDao;
+import dao.NotificationDao;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -31,7 +32,7 @@ public class ItemPostServlet extends HttpServlet {
     private static final int RELATED_COUNT = 5;
 
     private final ItemPostService itemPostService = new ItemPostService(new ItemDao());
-    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao());
+    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao(), new NotificationDao());
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
