@@ -10,3 +10,14 @@
 .report-card h3 { font-size: 16px; margin-bottom: 8px; }
 .report-reason { white-space: pre-wrap; }
 .report-actions { margin-top: 20px; }
+
+/* Reddit import queue (admin-reddit.jsp) reuses the report layout above. */
+.reddit-fetch { margin-left: auto; }
+.reddit-card { display: flex; gap: 20px; align-items: flex-start; }
+.reddit-body { flex: 1; min-width: 0; }
+.reddit-thumb { flex: none; width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-sunken); }
+@media (max-width: 600px) {
+  .reddit-card { flex-direction: column; }
+  .reddit-thumb { width: 100%; height: 180px; }
+  .reddit-fetch { margin-left: 0; }
+}
