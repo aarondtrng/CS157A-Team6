@@ -17,6 +17,12 @@
     <location>/WEB-INF/views/forbidden.jsp</location>
   </error-page>
 
+  <!-- Every other error status (404, 400, 500, ...) and any uncaught exception shows the app's general error
+       page instead of Tomcat's default error report (which would also leak stack traces). -->
+  <error-page>
+    <location>/WEB-INF/views/error.jsp</location>
+  </error-page>
+
   <!-- Session cookie: hidden from scripts, not sent with cross-site POSTs, and the session ends after 30 idle
        minutes. Tomcat adds Secure by itself when the page was loaded over HTTPS (plain http://localhost
        still works for development). -->
