@@ -1120,3 +1120,41 @@ input[type='checkbox'] {
   font-weight: 700;
   line-height: 1;
 }
+
+.notification-card .request-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.notification-card .request-head form {
+  margin-left: auto;
+}
+
+.notification-list {
+  gap: 0;
+}
+
+.notification-card {
+  padding: 14px 20px;
+}
+
+.notification-card .request-head {
+  margin-bottom: 8px;
+}
+
+.notification-card .request-evidence {
+  margin: 0 0 6px;
+  padding: 12px 16px;
+}
+
+.notification-card .request-meta {
+  margin: 0;
+}
+
+.notification-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px 0;
+}

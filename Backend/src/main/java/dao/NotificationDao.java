@@ -29,6 +29,10 @@ public class NotificationDao {
             "UPDATE Notification SET is_read = 1 " +
             "WHERE notification_id = ? AND user_id = ?";
 
+    private static final String MARK_ALL_READ_SQL =
+        "UPDATE Notification SET is_read = 1 " +
+        "WHERE user_id = ? AND is_read = 0";
+
     private static final String COUNT_UNREAD_SQL =
         "SELECT COUNT(*) AS unread_count " +
         "FROM Notification " +
@@ -106,6 +110,20 @@ public class NotificationDao {
         } catch (SQLException | IllegalStateException e) {
             throw new DataAccessException(
                 "NotificationDao.countUnread failed", e);
+        }
+    }
+
+    public void markAllRead(int userId) {
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(MARK_ALL_READ_SQL)) {
+
+            statement.setInt(1, userId);
+            statement.executeUpdate();
+
+        } catch (SQLException | IllegalStateException e) {
+            throw new DataAccessException(
+                    "NotificationDao.markAllRead failed", e);
         }
     }
 

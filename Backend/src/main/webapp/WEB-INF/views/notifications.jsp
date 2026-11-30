@@ -44,16 +44,34 @@
     <p class="subtitle">
       Updates about your requests and messages.
     </p>
+    <c:if test="${unreadNotificationCount > 0}">
+      <form method="post"
+            action="${pageContext.request.contextPath}/notifications"
+            class="notification-toolbar">
 
+        <input type="hidden"
+               name="csrfToken"
+               value="<c:out value='${csrfToken}'/>" />
+
+        <input type="hidden"
+               name="action"
+               value="markAll" />
+
+        <button type="submit" class="btn btn-small">
+          Mark all as read
+        </button>
+      </form>
+    </c:if>
+    
     <c:choose>
       <c:when test="${empty notifications}">
         <p class="empty">You do not have any notifications yet.</p>
       </c:when>
 
       <c:otherwise>
-        <ul class="request-list">
+        <ul class="request-list notification-list">
           <c:forEach var="notification" items="${notifications}">
-            <li class="request-card">
+            <li class="request-card notification-card">
               <div class="request-head">
                 <strong>
                   <c:out value="${notification.notificationType}" />

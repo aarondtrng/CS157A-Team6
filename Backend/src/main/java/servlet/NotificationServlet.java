@@ -65,7 +65,7 @@ public class NotificationServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request,
-                      HttpServletResponse response)
+                          HttpServletResponse response)
             throws IOException {
 
         Integer userId = AuthUtil.currentUserId(request);
@@ -83,6 +83,16 @@ public class NotificationServlet extends HttpServlet {
         }
 
         try {
+            String action = request.getParameter("action");
+   
+            if ("markAll".equals(action)) {
+                notificationDao.markAllRead(userId);
+
+                response.sendRedirect(
+                        request.getContextPath() + "/notifications");
+                return;
+            }
+
             int notificationId = Integer.parseInt(
                     request.getParameter("notificationId"));
 
@@ -101,9 +111,9 @@ public class NotificationServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
         } catch (DataAccessException e) {
             LOG.log(Level.SEVERE,
-                    "Notification could not be marked as read", e);
+                    "Notification could not be updated", e);
             response.sendError(
                     HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
-    }
+    }   
 }
