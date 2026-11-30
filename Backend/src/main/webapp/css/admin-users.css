@@ -25,6 +25,9 @@
 
 .user-search-hint { grid-column: 1 / -1; margin: 0; }
 
+/* "Back to results" / "New search" above a selected user. */
+.user-nav { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+
 .user-summary { display: flex; align-items: center; gap: 16px; }
 .user-summary-body { flex: 1; min-width: 0; }
 .user-summary-body p { margin: 4px 0 0; color: var(--muted); }

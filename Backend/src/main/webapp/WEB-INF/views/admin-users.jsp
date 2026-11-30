@@ -59,7 +59,11 @@
               <li class="panel report-card user-card">
                 <%@ include file="/WEB-INF/views/fragments/admin-user-summary.jspf" %>
                 <div class="report-actions">
-                  <a class="btn" href="${ctx}/admin/users?id=${profile.userId}">Manage</a>
+                  <c:url var="manageUrl" value="/admin/users">
+                    <c:param name="id" value="${profile.userId}"/>
+                    <c:param name="back" value="${searchName}"/>
+                  </c:url>
+                  <a class="btn" href="<c:out value='${manageUrl}'/>">Manage</a>
                   <a class="btn btn-outline" href="${ctx}/profile?id=${profile.userId}">View profile</a>
                 </div>
               </li>
@@ -67,8 +71,16 @@
           </ul>
         </c:when>
         <c:otherwise>
-          <%-- One user selected by ID: their details, account actions, then their posts. --%>
+          <%-- One user selected by ID: their details, account actions, then their posts. "back" is the name
+               search the admin came from (set by the Manage link), so they can return to those results. --%>
           <c:set var="profile" value="${profiles[0]}"/>
+          <div class="user-nav">
+            <c:if test="${not empty param.back}">
+              <c:url var="backToResults" value="/admin/users"><c:param name="name" value="${param.back}"/></c:url>
+              <a class="btn btn-outline" href="<c:out value='${backToResults}'/>">&larr; Back to results for &ldquo;<c:out value="${param.back}"/>&rdquo;</a>
+            </c:if>
+            <a class="btn btn-outline" href="${ctx}/admin/users">New search</a>
+          </div>
           <section class="panel report-card user-card" aria-label="Selected user">
             <%@ include file="/WEB-INF/views/fragments/admin-user-summary.jspf" %>
             <div class="report-actions">
@@ -114,6 +126,7 @@
                         <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>" />
                         <input type="hidden" name="itemId" value="${item.itemId}" />
                         <input type="hidden" name="userId" value="${selectedUserId}" />
+                        <input type="hidden" name="back" value="<c:out value='${param.back}'/>" />
                         <a class="btn btn-outline" href="${ctx}/item?id=${item.itemId}">View item</a>
                         <a class="btn btn-outline" href="${ctx}/admin/items/edit?itemId=${item.itemId}">Edit item</a>
                         <button type="submit" class="btn"
