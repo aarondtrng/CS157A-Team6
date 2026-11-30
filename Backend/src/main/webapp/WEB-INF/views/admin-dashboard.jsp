@@ -45,6 +45,14 @@
         </section>
 
         <section class="panel">
+            <h2>Reddit Imports</h2>
+            <p>Fetch lost-and-found posts from r/SJSU and approve or reject them before they go public.</p>
+            <a class="btn" href="${ctx}/admin/reddit">
+                Pending Reddit Posts
+            </a>
+        </section>
+
+        <section class="panel">
             <h2>Report Management</h2>
             <p>Review reports, edit reported items, remove content, or dismiss reports.</p>
             <a class="btn" href="${ctx}/admin/reports">

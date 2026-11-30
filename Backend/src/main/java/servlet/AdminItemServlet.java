@@ -105,7 +105,7 @@ public class AdminItemServlet extends HttpServlet {
                     + ReportService.filter(request.getParameter("status")));
         // Edits made from the Reddit review queue go back to the queue; others to the poster's page.
         } else if ("reddit".equals(returnTo)) {
-            response.sendRedirect(request.getContextPath() + "/admin/users#reddit");
+            response.sendRedirect(request.getContextPath() + "/admin/reddit");
             } else {
                 response.sendRedirect(
                         request.getContextPath()
