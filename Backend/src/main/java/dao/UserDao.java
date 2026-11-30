@@ -128,21 +128,49 @@ public class UserDao {
         }
     }
 
-    private static final String FIND_PROFILE_BY_ID_SQL = 
+    private static final String FIND_PROFILE_BY_ID_SQL =
         "SELECT user_id, name, email, phone_number, profile_description, profile_image, role " +
-        "FROM User WHERE user_id = ?";
-    
+    "   FROM User WHERE user_id = ? AND role <> 'DELETED'";
+
     private static final String UPDATE_PROFILE_SQL =
         "UPDATE User SET name = ?, phone_number = ?, " +
         "profile_description = ?, profile_image = ? " +
         "WHERE user_id = ?";
 
-    private static final String DELETE_PROFILE_SQL =
-        "DELETE FROM User WHERE user_id = ?";
+    private static final String CANCEL_REQUESTS_BY_REQUESTER_SQL =
+        "UPDATE ItemRequest SET status = 'CANCELLED' " +
+        "WHERE requester_id = ? " +
+        "AND status IN ('PENDING', 'ACCEPTED')";
+
+    private static final String CANCEL_REQUESTS_BY_ITEM_SQL =
+        "UPDATE ItemRequest SET status = 'CANCELLED' " +
+        "WHERE item_id IN " +
+        "(SELECT item_id FROM Item WHERE user_id = ?) " +
+        "AND status IN ('PENDING', 'ACCEPTED')";
+
+    private static final String RESOLVE_REPORTS_BY_USER_SQL =
+        "UPDATE Report SET status = 'RESOLVED' " +
+        "WHERE reported_user_id = ? " +
+        "AND status = 'PENDING'";
+
+    private static final String RESOLVE_REPORTS_BY_ITEM_SQL =
+        "UPDATE Report SET status = 'RESOLVED' " +
+        "WHERE item_id IN " +
+        "(SELECT item_id FROM Item WHERE user_id = ?) " +
+        "AND status = 'PENDING'";
+
+    private static final String REMOVE_USER_ITEMS_SQL =
+        "UPDATE Item SET status = 'REMOVED' WHERE user_id = ?";
+
+    private static final String DEACTIVATE_PROFILE_SQL =
+        "UPDATE User SET name = ?, email = ?, password_hash = ?, " +
+        "phone_number = NULL, profile_description = NULL, " +
+        "profile_image = NULL, role = ? " +
+        "WHERE user_id = ? AND role <> 'DELETED'";
 
     private static final String FIND_PROFILES_BY_NAME_SQL =
         "SELECT user_id, name, email, phone_number, profile_description, profile_image, role " +
-        "FROM User WHERE name LIKE ?";
+        "FROM User WHERE name LIKE ? AND role <> 'DELETED'";
 
     public Optional<UserProfile> findProfileById(int userId) throws SQLException {
     requireSql(FIND_PROFILE_BY_ID_SQL, "findProfileById");
@@ -221,16 +249,79 @@ public List<UserProfile> findProfilesByName(String name) throws SQLException {
 }
 
     public boolean deleteProfile(int userId) throws SQLException {
-    requireSql(DELETE_PROFILE_SQL, "deleteProfile");
+    requireSql(CANCEL_REQUESTS_BY_REQUESTER_SQL, "cancelRequestsByRequester");
+    requireSql(CANCEL_REQUESTS_BY_ITEM_SQL, "cancelRequestsByItem");
+    requireSql(RESOLVE_REPORTS_BY_USER_SQL, "resolveReportsByUser");
+    requireSql(RESOLVE_REPORTS_BY_ITEM_SQL, "resolveReportsByItem");
+    requireSql(REMOVE_USER_ITEMS_SQL, "removeUserItems");
+    requireSql(DEACTIVATE_PROFILE_SQL, "deactivateProfile");
 
-    try (Connection connection = DatabaseConfig.getConnection();
-         PreparedStatement statement =
-                 connection.prepareStatement(DELETE_PROFILE_SQL)) {
+    String deletedEmail =
+            "deleted+" + userId + "@deleted.invalid";
+    String deletedPassword =
+            "DELETED-" + java.util.UUID.randomUUID();
 
-        statement.setInt(1, userId);
-        return statement.executeUpdate() == 1;
+    try (Connection connection = DatabaseConfig.getConnection()) {
+        connection.setAutoCommit(false);
+
+        try {
+            try (PreparedStatement statement =
+                         connection.prepareStatement(CANCEL_REQUESTS_BY_REQUESTER_SQL)) {
+                statement.setInt(1, userId);
+                statement.executeUpdate();
+            }
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(CANCEL_REQUESTS_BY_ITEM_SQL)) {
+                statement.setInt(1, userId);
+                statement.executeUpdate();
+            }
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(RESOLVE_REPORTS_BY_USER_SQL)) {
+                statement.setInt(1, userId);
+                statement.executeUpdate();
+            }
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(RESOLVE_REPORTS_BY_ITEM_SQL)) {
+                statement.setInt(1, userId);
+                statement.executeUpdate();
+            }
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(REMOVE_USER_ITEMS_SQL)) {
+                statement.setInt(1, userId);
+                statement.executeUpdate();
+            }
+
+            int updatedUsers;
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(DEACTIVATE_PROFILE_SQL)) {
+                statement.setString(1, "Deleted user");
+                statement.setString(2, deletedEmail);
+                statement.setString(3, deletedPassword);
+                statement.setString(4, User.ROLE_DELETED);
+                statement.setInt(5, userId);
+
+                updatedUsers = statement.executeUpdate();
+            }
+
+            if (updatedUsers != 1) {
+                connection.rollback();
+                return false;
+            }
+
+            connection.commit();
+            return true;
+
+        } catch (SQLException | RuntimeException e) {
+            connection.rollback();
+            throw e;
         }
     }
+}
 
     private static void requireSql(String sql, String method) {
         if (sql.isBlank()) {

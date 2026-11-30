@@ -10,6 +10,7 @@ public class User {
     public static final String ROLE_ADMINISTRATOR = "ADMINISTRATOR";
     /** Accounts no one logs in to, such as the owner of posts imported from Reddit. */
     public static final String ROLE_SYSTEM = "SYSTEM";
+    public static final String ROLE_DELETED = "DELETED";
 
     private final int userId;
     private final String name;

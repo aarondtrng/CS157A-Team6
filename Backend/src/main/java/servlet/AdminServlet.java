@@ -115,7 +115,7 @@ protected void doPost(
             adminService.deleteProfile(userId);
 
             response.sendRedirect(
-                    request.getContextPath() + "/admin/users");
+                    request.getContextPath() + "/admin/users?deleted=1");
             return;
         }
 

@@ -27,6 +27,9 @@
 
 <main class="container">
     <h1>Search Users</h1>
+    <c:if test="${param.deleted == '1'}">
+        <p role="status">Profile deactivated successfully.</p>
+    </c:if>
     <p>Administrators can search registered users by name or ID.</p>
 
     <form method="get"
@@ -89,7 +92,8 @@
             </c:otherwise>
         </c:choose>
     </c:if>
-    <c:if test="${not empty selectedUserId and not empty profiles}">
+    <c:if test="${not empty selectedUserId and not empty profiles
+            and profiles[0].role != 'DELETED'}">
     <form method="post"
           action="${pageContext.request.contextPath}/admin/users">
 

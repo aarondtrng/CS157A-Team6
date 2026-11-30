@@ -94,6 +94,11 @@ public class AuthService {
             PasswordHasher.verify(clientHash.toCharArray(), DUMMY_HASH);
             return Optional.empty();
         }
+
+        if (User.ROLE_DELETED.equals(user.get().getRole())) {
+            return Optional.empty();
+        }
+
         return PasswordHasher.verify(clientHash.toCharArray(), user.get().getPasswordHash()) ? user : Optional.empty();
     }
 
