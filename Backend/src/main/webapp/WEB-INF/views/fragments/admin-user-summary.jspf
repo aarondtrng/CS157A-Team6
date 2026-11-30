@@ -1,0 +1,11 @@
+<%-- One user's avatar, name, role, ID and email, for admin-users.jsp. Expects "profile" (UserProfile) and "ctx". --%>
+<div class="user-summary">
+  <span class="user-avatar" aria-hidden="true"><c:choose><c:when test="${profile.profileImage.startsWith('uploads/')}"><img src="<c:out value='${ctx}/${profile.profileImage}'/>" alt="" /></c:when><c:when test="${not empty profile.profileImage}"><img src="<c:out value='${profile.profileImage}'/>" alt="" /></c:when><c:otherwise><c:out value="${profile.initial}"/></c:otherwise></c:choose></span>
+  <div class="user-summary-body">
+    <div class="report-heading">
+      <h2><c:out value="${profile.name}"/></h2>
+      <span class="tag ${profile.role == 'STUDENT' ? 'tag-open' : ''}"><c:out value="${profile.role}"/></span>
+    </div>
+    <p>User #${profile.userId} &middot; <c:out value="${profile.email}"/></p>
+  </div>
+</div>

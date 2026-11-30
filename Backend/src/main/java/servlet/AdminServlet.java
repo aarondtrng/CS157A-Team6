@@ -115,7 +115,7 @@ protected void doPost(
             if (!adminService.deleteProfile(userId)) {
                 // Administrator, system (Reddit import) and already-deleted accounts are never deactivated.
                 response.sendRedirect(
-                        request.getContextPath() + "/admin/users?id=" + userId + "&protected=1");
+                        request.getContextPath() + "/admin/users?id=" + userId + "&blocked=1");
                 return;
             }
 
