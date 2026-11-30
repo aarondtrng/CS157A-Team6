@@ -15,6 +15,8 @@ import util.CsrfUtil;
 
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -112,7 +114,12 @@ protected void doPost(
         int userId = Integer.parseInt(request.getParameter("userId"));
 
         if ("deleteProfile".equals(action)) {
-            adminService.deleteProfile(userId);
+            if (!adminService.deleteProfile(userId)) {
+                // Administrator, system (Reddit import) and already-deleted accounts are never deactivated.
+                response.sendRedirect(
+                        request.getContextPath() + "/admin/users?id=" + userId + "&blocked=1");
+                return;
+            }
 
             response.sendRedirect(
                     request.getContextPath() + "/admin/users?deleted=1");
@@ -122,8 +129,12 @@ protected void doPost(
         int itemId = Integer.parseInt(request.getParameter("itemId"));
         adminService.removeItem(itemId);
 
+        // Keep the name search the admin came from, so "Back to results" still works after removing a post.
+        String back = request.getParameter("back");
         response.sendRedirect(
-                request.getContextPath() + "/admin/users?id=" + userId);
+                request.getContextPath() + "/admin/users?id=" + userId
+                        + (back == null || back.isBlank()
+                                ? "" : "&back=" + URLEncoder.encode(back, StandardCharsets.UTF_8)));
 
     } catch (NumberFormatException e) {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST);
