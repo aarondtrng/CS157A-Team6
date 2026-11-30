@@ -1,0 +1,124 @@
+/* Admin "Edit item" page. The form itself reuses .post-form / .form-section / .type-card from post.css;
+   colors and sizes come from the variables in catalog.css. */
+
+.edit-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0 24px;
+  padding: 16px 18px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.edit-summary-photo {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-soft);
+}
+
+.edit-summary-nophoto {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.edit-summary-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-summary-body p {
+  margin: 0;
+}
+
+.edit-summary-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.edit-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.edit-summary-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.edit-summary-links:empty {
+  display: none;
+}
+
+.edit-summary a {
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* Error / hint on the left, character count on the right, under a field. */
+.field-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.char-count {
+  flex: none;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.is-near {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.post-form [aria-invalid='true'] {
+  border-color: var(--red-ink);
+}
+
+.form-actions {
+  align-items: center;
+}
+
+.unsaved-note {
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gold-text);
+}
+
+.unsaved-note[hidden] {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .edit-summary {
+    align-items: flex-start;
+  }
+
+  .edit-summary-photo {
+    width: 64px;
+    height: 64px;
+  }
+}
