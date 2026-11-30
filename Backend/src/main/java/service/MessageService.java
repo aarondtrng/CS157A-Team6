@@ -2,6 +2,7 @@ package service;
 
 import dao.MessageDao;
 import dao.UserDao;
+import dao.NotificationDao;
 import model.ChatMessage;
 import model.ConversationSummary;
 import model.User;
@@ -16,6 +17,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import javax.management.Notification;
 
 /**
  * Business rules for messaging: who may be messaged, what a message must contain, and how a thread is
@@ -45,10 +48,12 @@ public class MessageService {
 
     private final MessageDao messageDao;
     private final UserDao userDao;
+    private final NotificationDao notificationDao;
 
-    public MessageService(MessageDao messageDao, UserDao userDao) {
+    public MessageService(MessageDao messageDao, UserDao userDao, NotificationDao notificationDao) {
         this.messageDao = messageDao;
         this.userDao = userDao;
+        this.notificationDao = notificationDao;
     }
 
     /** Parses an id request parameter; null when missing, not a number, or not positive. */
@@ -153,9 +158,12 @@ public class MessageService {
      * @throws UncheckedIOException if a photo cannot be written to the upload folder
      */
     public boolean send(int userId, int conversationId, String text, List<byte[]> photos) {
-        if (messageDao.findConversationFor(userId, conversationId).isEmpty()) {
+        Optional<ConversationSummary> conversation = messageDao.findConversationFor(userId, conversationId);
+
+        if (conversation.isEmpty()) {
             return false;
         }
+
         List<String> savedUrls = new ArrayList<>();
         try {
             for (byte[] photo : photos) {
@@ -164,8 +172,16 @@ public class MessageService {
             boolean sent = messageDao.insertMessage(userId, conversationId, text, savedUrls);
             if (!sent) {
                 savedUrls.forEach(ImageStore::deleteQuietly);
+            } else {
+                notificationDao.create(
+                        conversation.get().getOtherUserId(),
+                        null,
+                        "You received a new message.",
+                        "MESSAGE");
             }
             return sent;
+
+
         } catch (IOException e) {
             savedUrls.forEach(ImageStore::deleteQuietly);
             throw new UncheckedIOException("Could not store a photo", e);

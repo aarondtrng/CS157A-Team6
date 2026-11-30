@@ -2,6 +2,7 @@ package service;
 
 import dao.ItemDao;
 import dao.RequestDao;
+import dao.NotificationDao;
 import model.ItemDetail;
 import model.RequestRow;
 import model.RequestStatus;
@@ -27,10 +28,12 @@ public class RequestService {
 
     private final ItemDao itemDao;
     private final RequestDao requestDao;
+    private final NotificationDao notificationDao;
 
-    public RequestService(ItemDao itemDao, RequestDao requestDao) {
+    public RequestService(ItemDao itemDao, RequestDao requestDao, NotificationDao notificationDao) {
         this.itemDao = itemDao;
         this.requestDao = requestDao;
+        this.notificationDao = notificationDao;
     }
 
     /** Parses an id request parameter; null when missing, not a number, or not positive. */
@@ -113,9 +116,11 @@ public class RequestService {
 
         if (!requestDao.createRequest(userId, itemId, description)) {
             // The rules are checked again inside the INSERT; this is the case where something changed
-            // between the check above and the save (a second tab, or the post was just returned).
+            // between the check above and the save.
             errors.put("form", "Your request could not be sent. You may already have an active request, "
                     + "or the item is no longer available.");
+        } else {
+            notificationDao.create(item.get().getPosterUserId(), null, "Someone submitted a request for your item.", "REQUEST");
         }
         return errors;
     }

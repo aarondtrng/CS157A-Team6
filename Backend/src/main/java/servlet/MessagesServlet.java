@@ -3,6 +3,7 @@ package servlet;
 import dao.DataAccessException;
 import dao.MessageDao;
 import dao.UserDao;
+import dao.NotificationDao;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -32,7 +33,7 @@ public class MessagesServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(MessagesServlet.class.getName());
     private static final String VIEW = "/WEB-INF/views/messages.jsp";
 
-    private final MessageService messageService = new MessageService(new MessageDao(), new UserDao());
+    private final MessageService messageService = new MessageService(new MessageDao(), new UserDao(), new NotificationDao());
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

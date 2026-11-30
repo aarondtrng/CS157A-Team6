@@ -3,6 +3,7 @@ package servlet;
 import dao.DataAccessException;
 import dao.ItemDao;
 import dao.RequestDao;
+import dao.NotificationDao;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -32,7 +33,7 @@ public class RequestFormServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(RequestFormServlet.class.getName());
     private static final String VIEW = "/WEB-INF/views/request-form.jsp";
 
-    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao());
+    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao(), new NotificationDao());
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

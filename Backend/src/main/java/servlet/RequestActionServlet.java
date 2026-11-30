@@ -3,6 +3,7 @@ package servlet;
 import dao.DataAccessException;
 import dao.ItemDao;
 import dao.RequestDao;
+import dao.NotificationDao;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -26,7 +27,7 @@ import java.util.logging.Logger;
 public class RequestActionServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(RequestActionServlet.class.getName());
 
-    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao());
+    private final RequestService requestService = new RequestService(new ItemDao(), new RequestDao(), new NotificationDao());
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

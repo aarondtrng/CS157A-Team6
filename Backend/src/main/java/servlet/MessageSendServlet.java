@@ -3,6 +3,7 @@ package servlet;
 import dao.DataAccessException;
 import dao.MessageDao;
 import dao.UserDao;
+import dao.NotificationDao;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -34,7 +35,7 @@ import java.util.logging.Logger;
 public class MessageSendServlet extends HttpServlet {
     private static final Logger LOG = Logger.getLogger(MessageSendServlet.class.getName());
 
-    private final MessageService messageService = new MessageService(new MessageDao(), new UserDao());
+    private final MessageService messageService = new MessageService(new MessageDao(), new UserDao(), new NotificationDao());
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
