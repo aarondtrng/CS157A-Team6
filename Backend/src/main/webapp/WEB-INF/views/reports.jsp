@@ -54,6 +54,12 @@
                         Edit Item
                     </a>
                   <button type="submit" class="btn" name="action" value="remove">Remove Item</button></c:if>
+                  <c:if test="${empty report.itemId}">
+                    <a class="btn btn-outline" href="${ctx}/admin/users?id=${report.reportedUserId}">View User</a>
+                    <button type="submit" class="btn btn-danger" name="action" value="deactivate"
+                            onclick="return confirm('Deactivate this profile? Their posts will be removed and they will no longer be able to log in. This cannot be undone.');">
+                      Deactivate Profile</button>
+                  </c:if>
                   <button type="submit" class="btn btn-outline" name="action" value="dismiss"> Dismiss</button>
                 </form>
               </c:if>

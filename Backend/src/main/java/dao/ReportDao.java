@@ -3,6 +3,7 @@ package dao;
 import config.DatabaseConfig;
 import model.ReportRow;
 import model.ReportTarget;
+import model.User;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -54,6 +55,12 @@ public class ReportDao {
     private static final String UPDATE_STATUS_BY_ITEM_SQL = "UPDATE Report SET status = ? WHERE item_id = ? AND status = ?";
 
     private static final String FIND_ITEM_ID_BY_REPORT_SQL = "SELECT item_id FROM Report WHERE report_id = ?";
+
+    // the student a still-pending profile report (no item) is about. Parameters: report id, PENDING, STUDENT.
+    private static final String FIND_REPORTED_STUDENT_SQL = """
+            SELECT r.reported_user_id
+            FROM Report r JOIN User u ON u.user_id = r.reported_user_id
+            WHERE r.report_id = ? AND r.item_id IS NULL AND r.status = ? AND u.role = ?""";
 
     /** A separate failure lets the UI show an honest unavailable state before SQL is supplied. */
     public static class SqlNotConfiguredException extends DataAccessException {
@@ -163,6 +170,21 @@ public class ReportDao {
         } catch (SQLException | IllegalStateException e) {
             throw new DataAccessException(
                 "ReportDao.findItemIdByReport failed", e);
+        }
+    }
+
+    /** The reported student of a pending profile report; empty for item reports, reviewed reports or non-students. */
+    public Optional<Integer> findReportedStudentByProfileReport(int reportId) {
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(FIND_REPORTED_STUDENT_SQL)) {
+            statement.setInt(1, reportId);
+            statement.setString(2, "PENDING");
+            statement.setString(3, User.ROLE_STUDENT);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(rows.getInt("reported_user_id")) : Optional.empty();
+            }
+        } catch (SQLException | IllegalStateException e) {
+            throw new DataAccessException("ReportDao.findReportedStudentByProfileReport failed", e);
         }
     }
 
