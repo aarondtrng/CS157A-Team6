@@ -60,11 +60,11 @@ main.map-page {
 }
 
 .dot-lost {
-  background: var(--gold);
+  background: #d93025;
 }
 
 .dot-found {
-  background: var(--blue);
+  background: #1e8e3e;
 }
 
 .map-empty {

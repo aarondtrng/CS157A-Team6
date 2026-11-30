@@ -1,12 +1,12 @@
-// Pin icon shared by the location picker and the campus map: a teardrop in the app's colors (gold for LOST,
-// blue for everything else), matching the design boards. The markup is a fixed string with no item text.
+// Pin icon shared by the location picker and the campus maps: a teardrop colored by post type (red for LOST,
+// green for FOUND, the app's blue for anything else, e.g. the location picker). The markup is a fixed string
+// with no item text.
 (function () {
   'use strict';
 
   window.sfPinIcon = function (kind) {
-    var lost = kind === 'LOST';
-    var fill = lost ? '#e5a823' : '#0055a2';
-    var dot = lost ? '#0055a2' : '#e5a823';
+    var fill = kind === 'LOST' ? '#d93025' : kind === 'FOUND' ? '#1e8e3e' : '#0055a2';
+    var dot = '#ffffff';
     return L.divIcon({
       className: 'sf-pin',
       html: '<svg width="34" height="44" viewBox="0 0 40 52" aria-hidden="true">'

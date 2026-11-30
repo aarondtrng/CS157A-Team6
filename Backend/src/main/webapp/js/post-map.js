@@ -39,7 +39,7 @@
     if (marker) {
       marker.setLatLng(latlng);
     } else {
-      marker = L.marker(latlng, { icon: window.sfPinIcon('FOUND') }).addTo(map);
+      marker = L.marker(latlng, { icon: window.sfPinIcon() }).addTo(map);
     }
     latInput.value = latlng.lat.toFixed(7);
     lngInput.value = latlng.lng.toFixed(7);
