@@ -18,6 +18,7 @@
     <%@ include file="/WEB-INF/views/fragments/topbar-auth.jspf" %>
   </div></header>
   <main class="container reports-main">
+    <a class="back-link" href="${ctx}/admin">&larr; Back to dashboard</a>
     <h1>Reported content</h1>
     <p class="subtitle">Review reports, then resolve or dismiss them. Resolving records your decision; it does not remove content.</p>
     <form method="get" action="${ctx}/admin/reports" class="report-filter">

@@ -26,6 +26,7 @@
 </header>
 
 <main class="container">
+    <a class="back-link" href="${pageContext.request.contextPath}/admin">&larr; Back to dashboard</a>
     <h1>Search Users</h1>
     <c:if test="${param.deleted == '1'}">
         <p role="status">Profile deactivated successfully.</p>
