@@ -16,8 +16,15 @@ INSERT INTO Category (category_name) VALUES
 
 
 -- demo data
--- Test logins (all students, one shared password): 12345678
--- john.doe@sjsu.edu, jane.doe@sjsu.edu, john.smith@sjsu.edu, jane.smith@sjsu.edu, alex.johnson@sjsu.edu
+-- Test logins (one shared password): 12345678
+-- john.doe@sjsu.edu, jane.doe@sjsu.edu, john.smith@sjsu.edu, jane.smith@sjsu.edu, alex.johnson@sjsu.edu (students)
+-- admin@sjsu.edu (administrator)
+
+INSERT INTO User (name, email, password_hash, role) VALUES
+    ('Admin User', 'admin@sjsu.edu',
+        'pbkdf2$210000$BFuCP0CbcXh1rshGtqGtTA==$Nt8OHSAJ0gURw3waqz8jjSE1y8jZy4+Ns5XZdHtgnSc=',
+        'ADMINISTRATOR');
+
 INSERT INTO User (name, email, phone_number, password_hash, profile_description) VALUES
     ('John Doe', 'john.doe@sjsu.edu', '(408) 555-0101',
         'pbkdf2$210000$S5jbGxCb31jyoCwT0KGPIQ==$BQ8iKJ2UMboyFBih1FeoyuRbIm/XjH6jBIXHqb52QSU=',
@@ -142,8 +149,7 @@ INSERT INTO Report (reported_by_user_id, item_id, reported_user_id, reason) VALU
 
 -- Conversations. A Conversation row has only an ID and a date, both filled in by default, so each one is
 -- added on its own and the rows after it use the newest conversation_id (MAX) to refer to it. Each
--- conversation has exactly two participants, and every message is sent by one of them. Likewise, each
--- message photo uses the newest message_id.
+-- conversation has exactly two participants, and every message is sent by one of them.
 
 -- Conversation 1: John Doe and Jane Doe
 INSERT INTO Conversation () VALUES ();
@@ -171,10 +177,7 @@ INSERT INTO Message (sender_id, conversation_id, text) VALUES
     ((SELECT user_id FROM User WHERE email = 'john.smith@sjsu.edu'), (SELECT MAX(conversation_id) FROM Conversation),
         'Want to meet at the Engineering Building lobby tomorrow at 2 so you can check the keys?');
 
-INSERT INTO MessageAttachment (message_id, image_url) VALUES
-    ((SELECT MAX(message_id) FROM Message), 'message-uploads/00000000-0000-4000-8000-000000000001.png');
-
--- Conversation 3: Jane Smith and Alex Johnson (includes a photo-only message, so its text is NULL)
+-- Conversation 3: Jane Smith and Alex Johnson
 INSERT INTO Conversation () VALUES ();
 
 INSERT INTO ConversationParticipant (user_id, conversation_id)
@@ -184,18 +187,9 @@ INSERT INTO ConversationParticipant (user_id, conversation_id)
 
 INSERT INTO Message (sender_id, conversation_id, text) VALUES
     ((SELECT user_id FROM User WHERE email = 'jane.smith@sjsu.edu'), (SELECT MAX(conversation_id) FROM Conversation),
-        'Here is a photo of my Tower Card from last semester.');
-
-INSERT INTO MessageAttachment (message_id, image_url) VALUES
-    ((SELECT MAX(message_id) FROM Message), 'message-uploads/00000000-0000-4000-8000-000000000002.jpg');
-
-INSERT INTO Message (sender_id, conversation_id, text) VALUES
+        'Hi Alex, I think the Tower Card you found is mine. My student ID ends in 4417.'),
     ((SELECT user_id FROM User WHERE email = 'alex.johnson@sjsu.edu'), (SELECT MAX(conversation_id) FROM Conversation),
-        NULL);
-
-INSERT INTO MessageAttachment (message_id, image_url) VALUES
-    ((SELECT MAX(message_id) FROM Message), 'message-uploads/00000000-0000-4000-8000-000000000003.jpg'),
-    ((SELECT MAX(message_id) FROM Message), 'message-uploads/00000000-0000-4000-8000-000000000004.jpg');
+        'That matches. I can bring it to Clark Hall tomorrow morning.');
 
 -- Conversation 4: John Smith and Jane Smith
 INSERT INTO Conversation () VALUES ();
@@ -220,6 +214,3 @@ INSERT INTO ConversationParticipant (user_id, conversation_id)
 INSERT INTO Message (sender_id, conversation_id, text) VALUES
     ((SELECT user_id FROM User WHERE email = 'john.doe@sjsu.edu'), (SELECT MAX(conversation_id) FROM Conversation),
         'Saw your AirPods post. I will keep an eye out in the Union.');
-
-INSERT INTO MessageAttachment (message_id, image_url) VALUES
-    ((SELECT MAX(message_id) FROM Message), 'message-uploads/00000000-0000-4000-8000-000000000005.png');
