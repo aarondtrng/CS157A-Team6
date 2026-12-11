@@ -26,9 +26,15 @@
     </div>
   </header>
 
-  <main class="container">
-    <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-    <div class="profile-main">
+<main class="container">
+  <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+  <div class="profile-main">
+    <c:if test="${updated}">
+      <div class="profile-flash" role="status">
+        <strong>Profile updated successfully!</strong>
+        <span>Your changes have been saved.</span>
+      </div>
+    </c:if>
     <section class="profile-card panel" aria-labelledby="profile-name">
       <div class="profile-banner" aria-hidden="true"><span class="profile-ring"></span></div>
       <div class="profile-head">

@@ -58,6 +58,7 @@ public class UserProfileServlet extends HttpServlet {
             Integer currentUserId = AuthUtil.currentUserId(request);
             request.setAttribute("profile", profile.get());
             request.setAttribute("loggedIn", currentUserId != null);
+            request.setAttribute("updated", "true".equals(request.getParameter("updated")));
             request.setAttribute("isOwner", currentUserId != null && currentUserId == userId);
             // Messaging is between two students: the viewer must be a student, and the profile someone else's.
             request.setAttribute("canMessage", currentUserId != null && currentUserId != userId
