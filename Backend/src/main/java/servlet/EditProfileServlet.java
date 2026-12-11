@@ -166,7 +166,7 @@ public class EditProfileServlet extends HttpServlet {
 
             AuthUtil.refreshProfileImage(request, newImage);
             AuthUtil.refreshDisplayName(request, response, name);
-            response.sendRedirect(request.getContextPath() + "/profile?id=" + userId);
+            response.sendRedirect(request.getContextPath() + "/profile?id=" + userId + "&updated=true");
 
         } catch (SQLException | IllegalStateException e) {
             fail(response, "Profile could not be saved", e);

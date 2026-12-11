@@ -393,3 +393,31 @@ label.remove-toggle {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.profile-flash {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #9fd5b3;
+  border-radius: 10px;
+  background: #e8f7ed;
+  color: #176b38;
+  font-size: 15px;
+}
+
+.profile-flash strong {
+  font-weight: 700;
+}
+
+.profile-flash span {
+  color: #2f6844;
+}
+
+.profile-main .profile-flash {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+}
